@@ -1026,12 +1026,12 @@ function browserTZ(): string {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T> {
   const res = await fetchWithTimeout(`/api${path}`, {
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
-  });
+  }, timeoutMs);
   if (!res.ok) {
     let message = res.statusText;
     try {
@@ -1399,8 +1399,10 @@ export const api = {
 
   // Foreign config import: convert a 9router or OmniRoute backup JSON into
   // KeiRouter records (accounts re-sealed, api keys re-hashed, combos → chains).
+  // Large 9router farm dumps (10MB+, thousands of connections) need a long
+  // deadline — default 20s admin timeout aborts mid-upload/import.
   importForeignConfig: (source: "9router" | "omniroute", config: Record<string, unknown>) =>
-    request<ForeignImportResult>("POST", "/settings/database/import-foreign", { source, config }),
+    request<ForeignImportResult>("POST", "/settings/database/import-foreign", { source, config }, 600_000),
 
   sqliteStatus: () => request<SQLiteStatus>("GET", "/settings/sqlite"),
   backupSQLite: () => requestBlob("GET", "/settings/sqlite/backup"),
