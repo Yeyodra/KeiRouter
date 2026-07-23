@@ -572,14 +572,20 @@ func transportError(ctx context.Context, provider, model string, err error) erro
 
 // httpStatusError maps an HTTP error status to a structured ProviderError.
 func httpStatusError(provider, model string, resp *http.Response, body []byte) error {
+	msg := truncateError(body)
+	lower := strings.ToLower(msg)
 	kind := core.ErrUpstream
 	switch {
 	case resp.StatusCode == http.StatusTooManyRequests:
 		kind = core.ErrRateLimit
+	case resp.StatusCode == http.StatusPaymentRequired,
+		// Some gateways (Grok cli-chat-proxy) embed spending-limit in 403 bodies.
+		resp.StatusCode == http.StatusForbidden && (strings.Contains(lower, "spending-limit") ||
+			strings.Contains(lower, "run out of credits") ||
+			strings.Contains(lower, "quota")):
+		kind = core.ErrQuotaExhausted
 	case resp.StatusCode == http.StatusUnauthorized, resp.StatusCode == http.StatusForbidden:
 		kind = core.ErrAuth
-	case resp.StatusCode == http.StatusPaymentRequired:
-		kind = core.ErrQuotaExhausted
 	case resp.StatusCode >= 400 && resp.StatusCode < 500:
 		kind = core.ErrBadRequest
 	}
@@ -589,7 +595,7 @@ func httpStatusError(provider, model string, resp *http.Response, body []byte) e
 		Provider:   provider,
 		Model:      model,
 		StatusCode: resp.StatusCode,
-		Message:    truncateError(body),
+		Message:    msg,
 	}
 	if ra := resp.Header.Get("Retry-After"); ra != "" {
 		if secs, err := strconv.Atoi(ra); err == nil {

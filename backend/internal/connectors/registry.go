@@ -83,6 +83,13 @@ func DefaultRegistry() *Registry {
 			conns = append(conns, NewQwen(p.ID, p.BaseURL))
 		case p.ID == "iflow":
 			conns = append(conns, NewIFlow(p.ID, p.BaseURL))
+		case p.ID == "grok-cli":
+			// Dedicated transport: fingerprint headers + soft-402 Validate.
+			// Must not fall through to generic NewOpenAIResponses.
+			gc := NewGrokCLI(p.ID, p.BaseURL)
+			conns = append(conns, gc)
+			RegisterLiveModelSource(p.ID, NewGrokCLIModelSource(gc))
+			RegisterQuotaSource(p.ID, gc)
 		case webOnlyProviders[p.ID]:
 			conns = append(conns, NewWebConnector(p.ID, p.BaseURL))
 		case p.Dialect == core.DialectAnthropic:
