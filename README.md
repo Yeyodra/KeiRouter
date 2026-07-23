@@ -279,6 +279,7 @@ Copy-pasting API keys gets old fast. Connect providers straight from the **Conne
 | **Qoder** | PKCE device-token flow |
 | **CodeBuddy** (Tencent) | Browser-poll flow |
 | **Cursor** | Token import flow |
+| **Grok CLI** (Grok Build) | Device-code OAuth (`gcli`) |
 
 ---
 
@@ -383,7 +384,7 @@ A dedicated, no-admin-required view at `/portal` where teammates keep an eye on 
 | **Major Cloud** | OpenAI, Anthropic, Google Gemini, Vertex AI, Azure OpenAI, AWS (Kiro) |
 | **Free / Free Tier** | OpenRouter (27+ free models), NVIDIA NIM, Ollama (Cloud & Local), Cloudflare Workers AI, BytePlus ModelArk |
 | **China / Asia** | DeepSeek, Qwen (Alibaba), GLM, Kimi (Moonshot), MiniMax, Volcengine Ark, Xiaomi MiMo, SiliconFlow, iFlow |
-| **OAuth / IDE** | Claude Code, GitHub Copilot, Cursor IDE, Cline, Kilo Code, OpenAI Codex, CodeBuddy (Tencent), Kimi Coding |
+| **OAuth / IDE** | Claude Code, GitHub Copilot, Cursor IDE, Cline, Kilo Code, OpenAI Codex, CodeBuddy (Tencent), Kimi Coding, Grok CLI (Grok Build) |
 | **Performance** | Groq, Cerebras, SambaNova, DeepInfra |
 | **Specialized** | xAI (Grok), Mistral, Perplexity, Cohere, AI21 Labs, Reka AI |
 | **Aggregators** | Together AI, Fireworks AI, Nebius AI, OpenCode, AIML API, Vercel AI Gateway |

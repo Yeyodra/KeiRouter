@@ -66,6 +66,7 @@ When the user needs a specific capability, fetch that skill's `SKILL.md` from it
 | OpenRouter | `openrouter` | `openrouter` | 100+ models via single key |
 | Mistral | `mistral` | `mistral` | Mistral Large, Medium |
 | xAI | `xai` | `xai` | Grok models |
+| Grok CLI | `grok-cli` | `gcli` | Device OAuth, Grok Build / SuperGrok credits |
 | NVIDIA NIM | `nvidia` | `nvidia` | Nemotron, Llama |
 | Ollama Local | `ollama-local` | `ollama-local` | Local models, no auth |
 | Custom OpenAI | `custom-openai` | `custom-openai` | Any OpenAI-compatible endpoint |
