@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -51,8 +52,20 @@ type foreignImportResult struct {
 func (s *Server) adminImportForeignConfig(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
-	bodyBytes, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<20))
+	// 9router farm backups can be large (thousands of providerConnections).
+	// ~6.8k connections ≈ 15 MiB on disk; ~50k scales to ~110 MiB. Cap at
+	// 256 MiB so a 50k farm fits with headroom. No unlimited ReadAll: that
+	// would let a bad/huge upload OOM the process. ponytail: true streaming
+	// multipart (no full-body buffer) if farms grow past ~50k.
+	const foreignImportMaxBody = 256 << 20
+	bodyBytes, err := io.ReadAll(http.MaxBytesReader(w, r.Body, foreignImportMaxBody))
 	if err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			writeError(w, http.StatusRequestEntityTooLarge,
+				fmt.Sprintf("backup too large (max %d MiB); export fewer accounts or split the backup", foreignImportMaxBody>>20))
+			return
+		}
 		writeError(w, http.StatusBadRequest, "read body: "+err.Error())
 		return
 	}

@@ -114,10 +114,16 @@ func sanitizeUpstreamError(err error) string {
 		return "upstream provider request failed"
 	}
 
-	switch core.AsProviderError(err).Kind {
+	pe := core.AsProviderError(err)
+	switch pe.Kind {
 	case core.ErrBadRequest:
 		return "upstream provider rejected the request"
 	case core.ErrAuth:
+		// 403 from chat proxies (e.g. Grok Build) is usually missing
+		// subscription/chat entitlement, not a bad bearer token.
+		if pe.StatusCode == 403 {
+			return "upstream provider denied chat access (permission or subscription)"
+		}
 		return "upstream provider authentication failed"
 	case core.ErrRateLimit:
 		return "upstream provider rate limit exceeded"
